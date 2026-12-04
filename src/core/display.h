@@ -11,6 +11,28 @@
 #define BORDER_PAD_X (LW * FP + 4)
 #define STATUS_BAR_HEIGHT (LH * FM + 14)
 #define BORDER_PAD_Y (STATUS_BAR_HEIGHT - 2)
+
+// Corner radius of panels with rounded glass, set by the board. 0: square corners.
+#ifndef SCREEN_CORNER_RADIUS
+#define SCREEN_CORNER_RADIUS 0
+#endif
+// Columns a circle of radius r hides on a row `dist` pixels from the edge it touches
+inline int arcInset(int dist, int r) {
+    if (dist >= r) return 0;
+    if (dist < 0) dist = 0;
+    float d = r - dist;
+    return r - (int)sqrtf((float)r * r - d * d);
+}
+// Columns hidden by the corner on a row `dist` pixels away from the top or bottom edge
+inline int cornerInset(int dist) { return arcInset(dist, SCREEN_CORNER_RADIUS); }
+// Same for content inside the rounded screen frame, with a small gap to the frame line.
+// Content in a corner must check its row nearest to the edge.
+inline int frameInset(int dist) {
+    if (SCREEN_CORNER_RADIUS <= 0) return 0;
+    const int edge = 5; // BORDER_OFFSET_FROM_SCREEN_EDGE
+    return edge + arcInset(dist - edge, SCREEN_CORNER_RADIUS - edge) + 3;
+}
+
 #define MENU_TYPE_MAIN 0
 #define MENU_TYPE_SUBMENU 1
 #define MENU_TYPE_REGULAR 2

@@ -145,7 +145,7 @@ public:
 
 protected:
     const char *_name = "";
-    uint8_t rotation = ROTATION;
+    uint8_t rotation = 0xFF; // none yet: the first draw() recalculates, tft size is unknown at construction
 
     int iconAreaH =
         ((tftHeight - 2 * BORDER_PAD_Y) % 2 == 0 ? tftHeight - 2 * BORDER_PAD_Y

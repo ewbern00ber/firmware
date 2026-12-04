@@ -72,12 +72,18 @@ void displayScrollingText(const String &text, Opt_Coord &coord, bool highlight) 
     }
 }
 
-/***************************************************************************************
-** Function name: TouchFooter
-** Description:   Draw touch screen footer
-***************************************************************************************/
-void TouchFooter(uint16_t color) {
-#if defined(HAS_TOUCH)
+// Centre of the left footer label (the right one is mirrored), clear of a rounded corner
+static int footerLabelX() {
+    int bottom = TOUCH_FOOTER_HEIGHT - (BORDER_OFFSET_FROM_SCREEN_EDGE - 1) - LH * FM;
+    return max(tftWidth / 6, frameInset(bottom) + 4 * LW * FM / 2);
+}
+
+static void drawFooterBox(uint16_t color) {
+#if SCREEN_CORNER_RADIUS > 0
+    // The frame around the whole screen is drawn by drawScreenFrame()
+    int inset = max(BORDER_OFFSET_FROM_SCREEN_EDGE, cornerInset(TOUCH_FOOTER_HEIGHT));
+    tft.drawLine(inset, tftHeight, tftWidth - inset - 1, tftHeight, color);
+#else
     tft.drawRoundRect(
         BORDER_OFFSET_FROM_SCREEN_EDGE,
         tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 3,
@@ -86,11 +92,35 @@ void TouchFooter(uint16_t color) {
         FP + 4,
         color
     );
+#endif
+}
+
+// Outline of the screen and the line under the status bar
+static void drawScreenFrame(uint16_t color) {
+    const int edge = BORDER_OFFSET_FROM_SCREEN_EDGE;
+#if SCREEN_CORNER_RADIUS > 0
+    tft.drawRoundRect(
+        edge, edge, tft.width() - 2 * edge, tft.height() - 2 * edge, SCREEN_CORNER_RADIUS - edge, color
+    );
+#else
+    tft.drawRoundRect(edge, edge, tftWidth - 2 * edge, tftHeight - 2 * edge, 5, color);
+#endif
+    int inset = max(edge, cornerInset(STATUS_BAR_HEIGHT - 5) + (SCREEN_CORNER_RADIUS > 0 ? edge : 0));
+    tft.drawLine(inset, STATUS_BAR_HEIGHT - 5, tftWidth - inset - 1, STATUS_BAR_HEIGHT - 5, color);
+}
+
+/***************************************************************************************
+** Function name: TouchFooter
+** Description:   Draw touch screen footer
+***************************************************************************************/
+void TouchFooter(uint16_t color) {
+#if defined(HAS_TOUCH)
+    drawFooterBox(color);
     tft.setTextColor(color);
     tft.setTextSize(FM);
-    tft.drawCentreString("PREV", tftWidth / 6, tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
+    tft.drawCentreString("PREV", footerLabelX(), tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
     tft.drawCentreString("SEL", tftWidth / 2, tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
-    tft.drawCentreString("NEXT", 5 * tftWidth / 6, tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
+    tft.drawCentreString("NEXT", tftWidth - footerLabelX(), tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
 #endif
 }
 /***************************************************************************************
@@ -98,19 +128,12 @@ void TouchFooter(uint16_t color) {
 ** Description:   Draw touch screen footer
 ***************************************************************************************/
 void MegaFooter(uint16_t color) {
-    tft.drawRoundRect(
-        BORDER_OFFSET_FROM_SCREEN_EDGE,
-        tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 3,
-        tftWidth - 2 * BORDER_OFFSET_FROM_SCREEN_EDGE,
-        TOUCH_FOOTER_HEIGHT - BORDER_OFFSET_FROM_SCREEN_EDGE + 3,
-        FP + 4,
-        color
-    );
+    drawFooterBox(color);
     tft.setTextColor(color);
     tft.setTextSize(FM);
-    tft.drawCentreString("Exit", tftWidth / 6, tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
+    tft.drawCentreString("Exit", footerLabelX(), tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
     tft.drawCentreString("UP", tftWidth / 2, tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
-    tft.drawCentreString("DOWN", 5 * tftWidth / 6, tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
+    tft.drawCentreString("DOWN", tftWidth - footerLabelX(), tftHeight + BORDER_OFFSET_FROM_SCREEN_EDGE - 1, 1);
 }
 
 /***************************************************************************************
@@ -618,7 +641,7 @@ int loopOptions(
     bool showEscButton = useTapToSelect && menuType == MENU_TYPE_REGULAR;
     const int escW = 5 * LW * FM + 4;
     const int escH = LH * FM + 4;
-    const int escX = tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 2 - escW;
+    const int escX = tftWidth - max(BORDER_OFFSET_FROM_SCREEN_EDGE, frameInset(BORDER_OFFSET_FROM_SCREEN_EDGE + 2)) - 2 - escW;
     const int escY = BORDER_OFFSET_FROM_SCREEN_EDGE + 2;
 #endif
     if (!compact) drawMainBorder();
@@ -1136,7 +1159,7 @@ Opt_Coord drawOptions(
     last_index = index;
 #if defined(HAS_TOUCH)
     int escW = 5 * LW * FM + 4;
-    int escX = tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 2 - escW;
+    int escX = tftWidth - max(BORDER_OFFSET_FROM_SCREEN_EDGE, frameInset(BORDER_OFFSET_FROM_SCREEN_EDGE + 2)) - 2 - escW;
     tft.setTextColor(getColorVariation(bruceConfig.priColor), bgcolor);
     tft.setTextSize(FM);
     tft.drawString("[ x ]", escX, BORDER_OFFSET_FROM_SCREEN_EDGE + 2, 1);
@@ -1263,7 +1286,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
     // where touchHeatMap() (utils.cpp) now maps the EscPress zone.
     int escW = 5 * LW * FM + 4;
     tft.drawString(
-        "[ x ]", tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 2 - escW, BORDER_OFFSET_FROM_SCREEN_EDGE + 2, 1
+        "[ x ]", tftWidth - max(BORDER_OFFSET_FROM_SCREEN_EDGE, frameInset(BORDER_OFFSET_FROM_SCREEN_EDGE + 2)) - 2 - escW, BORDER_OFFSET_FROM_SCREEN_EDGE + 2, 1
     );
     TouchFooter();
 #endif
@@ -1274,26 +1297,13 @@ void drawStatusBar() {
     if (bat > 0) drawBatteryStatus(bat);
 
     if (bruceConfig.theme.border) {
-        tft.drawRoundRect(
-            BORDER_OFFSET_FROM_SCREEN_EDGE,
-            BORDER_OFFSET_FROM_SCREEN_EDGE,
-            tftWidth - 2 * BORDER_OFFSET_FROM_SCREEN_EDGE,
-            tftHeight - 2 * BORDER_OFFSET_FROM_SCREEN_EDGE,
-            5,
-            bruceConfig.priColor
-        );
-        tft.drawLine(
-            BORDER_OFFSET_FROM_SCREEN_EDGE,
-            STATUS_BAR_HEIGHT - 5,
-            tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 1,
-            STATUS_BAR_HEIGHT - 5,
-            bruceConfig.priColor
-        );
+        drawScreenFrame(bruceConfig.priColor);
     }
 
+    const int textX = max(BORDER_PAD_X, frameInset(BORDER_PAD_X));
     if (clock_set) {
-        setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
-        tft.fillRect(BORDER_PAD_X, BORDER_PAD_X, LW * FP * 10, LH * FP, bruceConfig.bgColor);
+        setTftDisplay(textX, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
+        tft.fillRect(textX, BORDER_PAD_X, LW * FP * 10, LH * FP, bruceConfig.bgColor);
 #if defined(HAS_RTC)
         updateTimeStr(_rtc.getTimeStruct());
 #else
@@ -1301,7 +1311,7 @@ void drawStatusBar() {
 #endif
         tft.print(timeStr);
     } else {
-        setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
+        setTftDisplay(textX, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
         tft.print("BRUCE " + String(BRUCE_VERSION));
     }
 
@@ -1459,7 +1469,7 @@ void drawBatteryStatus(uint8_t bat) {
     const int battH = STATUS_BAR_HEIGHT - (5 + BORDER_OFFSET_FROM_SCREEN_EDGE + FP * 2);
     const int battW = 2 * battH;
     const int battY = BORDER_OFFSET_FROM_SCREEN_EDGE + FP;
-    const int battX = tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - battW - FP;
+    const int battX = tftWidth - max(BORDER_OFFSET_FROM_SCREEN_EDGE, frameInset(battY)) - battW - FP;
     const int insetX = FP;
     const int insetY = FP;
     const int barW = battW - 2 * insetX;

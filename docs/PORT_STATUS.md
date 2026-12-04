@@ -1,12 +1,15 @@
 # Port status — Waveshare ESP32-S3-Touch-AMOLED-2.06
 
-**UNTESTED ON HARDWARE.** Base: BruceDevices/firmware `2b6ba4d4`. Env: `waveshare-s3-amoled-206`.
+**First boot only, see TEST_LOG.md.** Base: BruceDevices/firmware `2b6ba4d4`. Env: `waveshare-s3-amoled-206`.
 
 | Stage | State |
 |---|---|
-| Compiles | yes (2026-12-03; firmware.bin 4,179,840 of 4,653,056 bytes) |
-| Boots / renders / touch / buttons / Wi-Fi / battery | unknown |
-| Regression | `lilygo-t-watch-ultra` builds; no shared files changed |
+| Compiles | yes (2026-12-03; firmware.bin 4,180,192 of 4,653,056 bytes) |
+| Boots | yes, to the main menu (2026-12-03) |
+| Touch controller | detected; coordinates unknown |
+| Renders | yes; colours, position and rounded-corner layout confirmed by the owner (2026-12-03) |
+| Keys / Wi-Fi / battery | unknown |
+| Regression | `lilygo-t-watch-ultra` builds with the shared changes (MenuItemInterface.h, interface.h, settings.cpp, display.cpp/.h; 2026-12-03); not run |
 
 Build: `pio run -e waveshare-s3-amoled-206`, with `PLATFORMIO_CORE_DIR` set to a dedicated folder.
 
