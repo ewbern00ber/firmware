@@ -1,7 +1,7 @@
 /*
  * Waveshare ESP32-S3-Touch-AMOLED-2.06
  *
- * UNTESTED ON HARDWARE: compile-only port, see docs/PORT_STATUS.md.
+ * Port in progress, see docs/PORT_STATUS.md for what has been tested on hardware.
  *
  * Pins and rails follow Waveshare's V1.0 schematic. The board was first brought up in
  * Launcher (bmorcelli/Launcher PR 435, by nevelate, MIT), which was used as a reference;
@@ -33,6 +33,39 @@
 static XPowersAXP2101 pmu;
 static bool pmuReady = false;
 static bool touchReady = false;
+
+// Bruce draws into the canvas and never calls tft.display(), so this task pushes the
+// framebuffer to the panel. The QSPI bus has no lock of its own: while the task runs it is
+// also the one that writes the brightness and inversion registers.
+#define WS_FRAME_GAP_MS 50
+static TaskHandle_t flushTask = nullptr;
+static volatile int pendingBrightness = -1;
+static volatile int pendingInversion = -1;
+
+static void writeBrightness(uint8_t brightval) {
+    auto *panel = static_cast<Arduino_CO5300 *>(tft.outputDriver());
+    if (panel) panel->setBrightness(brightval * 255 / 100);
+}
+
+static void taskFlush(void *) {
+    int written = -1;
+    int inverted = -1;
+    for (;;) {
+        // While the panel is dark only the brightness is kept up to date
+        if (!isScreenOff && !isSleeping) tft.display();
+        int wanted = pendingBrightness;
+        if (wanted >= 0 && wanted != written) {
+            writeBrightness(wanted);
+            written = wanted;
+        }
+        int invert = pendingInversion;
+        if (invert >= 0 && invert != inverted) {
+            tft.invertDisplay(invert);
+            inverted = invert;
+        }
+        vTaskDelay(pdMS_TO_TICKS(WS_FRAME_GAP_MS));
+    }
+}
 
 static void touchReset(bool level) {
     pinMode(WS_TOUCH_RST, OUTPUT);
@@ -146,6 +179,23 @@ void _setup_gpio() {
 }
 
 /***************************************************************************************
+** Function name: _pre_storage_gpio()
+** Description:   shows the "Booting" text, drawn just before this call
+***************************************************************************************/
+void _pre_storage_gpio() { tft.display(); }
+
+/***************************************************************************************
+** Function name: _post_setup_gpio()
+** Description:   starts pushing the canvas to the panel
+***************************************************************************************/
+void _post_setup_gpio() {
+    if (xTaskCreate(taskFlush, "PanelFlush", 4096, NULL, 1, &flushTask) != pdPASS) {
+        flushTask = nullptr;
+        Serial.println("[WS-206] Panel flush task not started");
+    }
+}
+
+/***************************************************************************************
 ** Function name: getBattery()
 ** Description:   Delivers the battery value from 0-100
 ***************************************************************************************/
@@ -180,8 +230,17 @@ bool isCharging() {
 ** The AMOLED has no backlight; brightness is a CO5300 register.
 **********************************************************************/
 void _setBrightness(uint8_t brightval) {
-    auto *panel = static_cast<Arduino_CO5300 *>(tft.outputDriver());
-    if (panel) panel->setBrightness(brightval * 255 / 100);
+    if (flushTask) pendingBrightness = brightval;
+    else writeBrightness(brightval);
+}
+
+/*********************************************************************
+** Function: _invertDisplay
+** Same as the brightness: goes through the flush task once it runs
+**********************************************************************/
+void _invertDisplay(bool invert) {
+    if (flushTask) pendingInversion = invert;
+    else tft.invertDisplay(invert);
 }
 
 /*********************************************************************

@@ -26,6 +26,10 @@ int currentScreenBrightness = -1;
 // This function comes from interface.h
 void _setBrightness(uint8_t brightval) {}
 
+// Boards that cannot write to the panel from any task replace this in interface.h
+void _invertDisplay(bool invert) __attribute__((weak));
+void _invertDisplay(bool invert) { tft.invertDisplay(invert); }
+
 /*********************************************************************
 **  Function: setBrightness
 **  set brightness value
@@ -317,7 +321,7 @@ void setUIColor() {
             {"Invert Color",
              [=]() {
                  bruceConfig.setColorInverted(!bruceConfig.colorInverted);
-                 tft.invertDisplay(bruceConfig.colorInverted);
+                 _invertDisplay(bruceConfig.colorInverted);
              },
              bruceConfig.colorInverted > 0}
         );

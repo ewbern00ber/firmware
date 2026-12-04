@@ -38,6 +38,13 @@ int getBattery();
 **********************************************************************/
 void _setBrightness(uint8_t brightval);
 
+/*********************************************************************
+** Function: _invertDisplay
+** location: settings.cpp
+** set panel colour inversion
+**********************************************************************/
+void _invertDisplay(bool invert);
+
 
 /*********************************************************************
 ** Function: InputHandler
