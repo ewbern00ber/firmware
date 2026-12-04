@@ -6,7 +6,7 @@
 |---|---|
 | Compiles | yes (2026-12-03; firmware.bin 4,180,192 of 4,653,056 bytes) |
 | Boots | yes, to the main menu (2026-12-03) |
-| Touch controller | detected; coordinates unknown |
+| Touch | detected; menu scrolling and selection by touch verified by the owner (2026-12-03) |
 | Renders | yes; colours, position and rounded-corner layout confirmed by the owner (2026-12-03) |
 | Keys / Wi-Fi / battery | unknown |
 | Regression | `lilygo-t-watch-ultra` builds with the shared changes (MenuItemInterface.h, interface.h, settings.cpp, display.cpp/.h; 2026-12-03); not run |

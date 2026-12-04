@@ -88,3 +88,5 @@ Next smallest experiment:
 - App only at 0x10000 (sha256 e12027a7...), hash verified. Main menu at 8.8 s; no resets in a
   30 s log. Touch read errors at 13.7 s and 27.2 s, as before. Awaiting a photo.
 - Owner's photo: clock, battery, PREV/SEL/NEXT clear of the rounded frame; owner approves the layout.
+- Owner: touchscreen navigation works on the watch (menu scrolling and selection, responsive).
+  Occasional I2C touch read errors in the log are still open.

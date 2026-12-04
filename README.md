@@ -10,7 +10,7 @@ It also supports [M5Stack](https://shop.m5stack.com), [LILYGO](https://lilygo.cc
 
 ![Bruce main menu on the Waveshare ESP32-S3 Touch AMOLED 2.06](docs/images/waveshare-amoled-206.jpg)
 
-*Bruce running on the actual Waveshare ESP32-S3 Touch AMOLED 2.06, with the layout adapted to its rounded screen. Build env: `waveshare-s3-amoled-206`; status in [docs/PORT_STATUS.md](docs/PORT_STATUS.md).*
+*Bruce running on the actual Waveshare ESP32-S3 Touch AMOLED 2.06, with working touchscreen navigation and the layout adapted to its rounded screen. Build env: `waveshare-s3-amoled-206`; status in [docs/PORT_STATUS.md](docs/PORT_STATUS.md).*
 
 ## :zap: Get Our Official DevKit!
 
