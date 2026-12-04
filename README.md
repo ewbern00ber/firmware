@@ -6,6 +6,12 @@ Bruce is a versatile ESP32 firmware packed with offensive-security tools, built 
 
 It also supports [M5Stack](https://shop.m5stack.com), [LILYGO](https://lilygo.cc) , [RockBase IoT](https://www.rockbaseiot.com) and [Elecrow](https://www.elecrow.com) products, and works great with the Cardputer, Sticks, M5Cores, T-Decks and T-Embeds.
 
+## Waveshare ESP32-S3 Touch AMOLED 2.06 Support
+
+![Bruce main menu on the Waveshare ESP32-S3 Touch AMOLED 2.06](docs/images/waveshare-amoled-206.jpg)
+
+*Bruce running on the actual Waveshare ESP32-S3 Touch AMOLED 2.06, with the layout adapted to its rounded screen. Build env: `waveshare-s3-amoled-206`; status in [docs/PORT_STATUS.md](docs/PORT_STATUS.md).*
+
 ## :zap: Get Our Official DevKit!
 
 # RF REAPER
